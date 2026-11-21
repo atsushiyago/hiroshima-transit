@@ -548,8 +548,8 @@ function InfoPopup({ info, onClose }: { info: PopupInfo; onClose: () => void }) 
     <div
       style={{
         position: "absolute",
-        left: 12,
-        bottom: 12,
+        right: 12,
+        top: 12,
         zIndex: 15,
         background: "rgba(20, 20, 20, 0.9)",
         color: "#fff",
@@ -559,6 +559,8 @@ function InfoPopup({ info, onClose }: { info: PopupInfo; onClose: () => void }) 
         lineHeight: 1.6,
         fontFamily: "sans-serif",
         maxWidth: 320,
+        maxHeight: "calc(100vh - 110px)",
+        overflowY: "auto",
         boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
         border: "1px solid rgba(255, 255, 255, 0.15)",
       }}
@@ -2555,6 +2557,16 @@ export default function PlateauViewer() {
   useEffect(() => {
     customStopSummaryRef.current = customStopSummary;
   }, [customStopSummary]);
+
+  const isSimulationPanelVisible =
+    isAddingCustomStop || (customStopSummary?.stopCount ?? 0) > 0 || isMobilityHubActive;
+
+  useEffect(() => {
+    if (!isSimulationPanelVisible) return;
+    ++popupRequestRef.current;
+    candidatePopupRef.current = false;
+    setPopup(null);
+  }, [isSimulationPanelVisible]);
 
   const handleSelectMobilityHubMode = (mode: MobilityHubMode) => {
     setMobilityHubMode(mode);
@@ -4859,7 +4871,7 @@ export default function PlateauViewer() {
         isVisible={isDemandTransitPanelVisible}
         onClose={() => setIsDemandTransitPanelVisible(false)}
       />
-      {popup && <InfoPopup info={popup} onClose={() => { ++popupRequestRef.current; candidatePopupRef.current = false; setPopup(null); }} />}
+      {!isSimulationPanelVisible && popup && <InfoPopup info={popup} onClose={() => { ++popupRequestRef.current; candidatePopupRef.current = false; setPopup(null); }} />}
       <CenterLoadingIndicator loadingState={centerLoading} />
     </div>
   );
