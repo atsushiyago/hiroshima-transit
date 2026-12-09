@@ -46,6 +46,7 @@ import { NetworkRouter, type RoutingGraph } from "./lib/network-routing";
 import { TileWorkGate } from "./lib/async-generation";
 import type { AnalysisResponse } from "./workers/transit-analysis.worker";
 import { SlopeCalculationModal } from "./SlopeCalculationModal";
+import { DisclaimerModal } from "./DisclaimerModal";
 import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import * as Cesium from "cesium";
 
@@ -595,6 +596,7 @@ function InfoPopup({ info, onClose }: { info: PopupInfo; onClose: () => void }) 
 const SHOW_AUTO_CANDIDATE_AND_COMPARISON_UI = false;
 const SHOW_HELLO_CYCLING_UI = false;
 const SHOW_MOBILITY_HUB_UI = false;
+const GITHUB_ISSUES_URL = "https://github.com/atsushiyago/hiroshima-transit/issues";
 
 function Legend({
   selectedAreaId,
@@ -665,6 +667,7 @@ function Legend({
 }) {
   const [experimentalHeaderHovered, setExperimentalHeaderHovered] = useState(false);
   const [showSlopeCalculationModal, setShowSlopeCalculationModal] = useState(false);
+  const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
   const areaConfig = getAreaConfig(selectedAreaId);
   const areaWalkProfiles = areaConfig.slopeParams.walkProfiles;
   return (
@@ -1285,12 +1288,45 @@ function Legend({
           </label>
         </div>
       )}
+      <div
+        style={{
+          marginTop: 12,
+          paddingTop: 10,
+          borderTop: "1px solid rgba(255, 255, 255, 0.18)",
+          display: "grid",
+          gap: 7,
+        }}
+      >
+        <a
+          href={GITHUB_ISSUES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="legend-footer-btn"
+        >
+          <span>お問い合わせ（GitHub Issues）</span>
+          <span aria-hidden="true" style={{ fontSize: 11 }}>
+            ↗
+          </span>
+        </a>
+        <button
+          type="button"
+          onClick={() => setShowDisclaimerModal(true)}
+          className="legend-footer-btn"
+        >
+          <span>免責事項・データについて</span>
+        </button>
+      </div>
         </>
       )}
       <SlopeCalculationModal
         isOpen={showSlopeCalculationModal}
         onClose={() => setShowSlopeCalculationModal(false)}
         selectedAreaId={selectedAreaId}
+      />
+      <DisclaimerModal
+        isOpen={showDisclaimerModal}
+        onClose={() => setShowDisclaimerModal(false)}
+        issuesUrl={GITHUB_ISSUES_URL}
       />
     </div>
   );
